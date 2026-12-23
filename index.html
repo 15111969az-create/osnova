@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Основа благотворительности</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a1628;
+    --bg2: #0f1a2e;
+    --card: #16243d;
+    --border: #1e3a5f;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent2: #2563eb;
+    --green: #4ade80;
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* ===== НАВИГАЦИЯ ===== */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,22,40,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 17px;
+    color: #fff;
+  }
+  .logo .ico {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #38bdf8, #1d4ed8);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    box-shadow: 0 0 18px rgba(56,189,248,.6);
+  }
+  nav ul {
+    list-style: none;
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+    flex-wrap: wrap;
+  }
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    transition: all .2s;
+  }
+  nav a:hover { color: #fff; background: var(--card); }
+  nav a.active { color: #fff; background: var(--accent2); }
+
+  /* ===== HERO ===== */
+  .hero {
+    padding: 80px 24px 70px;
+    text-align: center;
+    background:
+      radial-gradient(circle at 20% 20%, rgba(56,189,248,.12), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(37,99,235,.12), transparent 50%),
+      linear-gradient(135deg, #0a1628, #12203a);
+    border-bottom: 1px solid var(--border);
+  }
+  .hero h1 {
+    font-size: clamp(28px, 5vw, 44px);
+    font-weight: 800;
+    margin-bottom: 16px;
+    background: linear-gradient(90deg, #fff, #7dd3fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .hero p {
+    max-width: 640px;
+    margin: 0 auto 28px;
+    color: var(--muted);
+    font-size: 16px;
+  }
+  .hero .btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .btn {
+    padding: 13px 26px;
+    border-radius: 12px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: transform .15s;
+  }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary {
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    color: #fff;
+    box-shadow: 0 8px 24px rgba(37,99,235,.4);
+  }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+  }
+
+  /* ===== СЕКЦИИ ===== */
+  section { padding: 60px 24px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  .section-title {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: #fff;
+  }
+  .section-sub {
+    color: var(--muted);
+    margin-bottom: 36px;
+    max-width: 700px;
+  }
+
+  /* ===== КАРТОЧКИ ===== */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: all .25s;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--accent);
+    box-shadow: 0 12px 32px rgba(56,189,248,.15);
+  }
+  .card .ico {
+    font-size: 30px;
+    margin-bottom: 12px;
+  }
+  .card h3 {
+    font-size: 17px;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .card p { color: var(--muted); font-size: 14px; }
+
+  /* ===== ЗАКОНЫ ===== */
+  .law-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 14px;
+  }
+  .law-item h3 {
+    font-size: 15px;
+    color: #7dd3fc;
+    margin-bottom: 6px;
+  }
+  .law-item p { color: var(--muted); font-size: 14px; }
+  .law-item .tag {
+    display: inline-block;
+    font-size: 11px;
+    background: rgba(56,189,248,.15);
+    color: #7dd3fc;
+    padding: 2px 10px;
+    border-radius: 20px;
+    margin-top: 8px;
+  }
+
+  /* ===== ВЫПЛАТЫ ===== */
+  .pay-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .pay-table th, .pay-table td {
+    padding: 14px 18px;
+    text-align: left;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .pay-table th {
+    background: #12203a;
+    color: #7dd3fc;
+    font-weight: 600;
+  }
+  .pay-table td { color: var(--muted); }
+  .pay-table tr:last-child td { border-bottom: none; }
+  .pay-table b { color: #fff; }
+
+  /* ===== БОТ ===== */
+  .bot-section {
+    background: linear-gradient(180deg, var(--bg), #0c1729);
+    border-top: 1px solid var(--border);
+  }
+  .bot-wrap {
+    max-width: 860px;
+    margin: 0 auto;
+    background: var(--bg2);
+    border-radius: 22px;
+    box-shadow: 0 30px 70px rgba(0,0,0,.6);
+    display: flex;
+    flex-direction: column;
+    height: 640px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .bot-head {
+    padding: 16px 22px;
+    background: linear-gradient(90deg, #1e3a8a, #0e7490, #1e3a8a);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .bot-head .avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #38bdf8, #1d4ed8);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 20px rgba(56,189,248,.7);
+    animation: pulse 2.5s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 0 12px rgba(56,189,248,.5); }
+    50% { box-shadow: 0 0 28px rgba(56,189,248,.95); }
+  }
+  .bot-head h3 { font-size: 16px; color: #fff; }
+  .bot-head p { font-size: 12px; color: #93c5fd; }
+  .bot-status {
+    margin-left: auto;
+    font-size: 11px;
+    background: rgba(34,197,94,.2);
+    color: var(--green);
+    padding: 5px 12px;
+    border-radius: 20px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .bot-status::before {
+    content: '';
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--green);
+    animation: blink 1.5s infinite;
+  }
+  @keyframes blink { 50% { opacity: .3; } }
+
+  .chat {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    scroll-behavior: smooth;
+  }
+  .chat::-webkit-scrollbar { width: 8px; }
+  .chat::-webkit-scrollbar-thumb { background: var(--border); border-radius: 8px; }
+
+  .msg {
+    max-width: 85%;
+    padding: 13px 17px;
+    border-radius: 18px;
+    font-size: 14px;
+    line-height: 1.6;
+    animation: fadeIn .35s ease;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .bot {
+    background: #16243d;
+    border: 1px solid var(--border);
+    align-self: flex-start;
+    border-bottom-left-radius: 5px;
+  }
+  .user {
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    align-self: flex-end;
+    border-bottom-right-radius: 5px;
+    color: #fff;
+  }
+  .bot b { color: var(--accent); }
+  .bot code {
+    background: #0a1628;
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: 'Consolas', monospace;
+    color: #7dd3fc;
+    font-size: 13px;
+  }
+  .bot .law {
+    display: block;
+    margin-top: 8px;
+    padding: 8px 12px;
+    background: #0a1628;
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .bot .law b { color: #7dd3fc; }
+
+  .quick {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 0 20px 12px;
+  }
+  .quick button {
+    background: #16243d;
+    border: 1px solid var(--border);
+    color: #93c5fd;
+    padding: 7px 14px;
+    border-radius: 20px;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .quick button:hover {
+    background: var(--accent2);
+    color: #fff;
+    border-color: var(--accent2);
+    transform: translateY(-1px);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    padding: 14px 20px 18px;
+    background: #0a1220;
+    border-top: 1px solid var(--border);
+  }
+  .input-row input {
+    flex: 1;
+    background: #16243d;
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 13px 18px;
+    border-radius: 14px;
+    font-size: 14px;
+    outline: none;
+    transition: border .2s;
+  }
+  .input-row input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(56,189,248,.15);
+  }
+  .input-row button {
+    background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    border: none;
+    color: #fff;
+    padding: 0 24px;
+    border-radius: 14px;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform .15s;
+  }
+  .input-row button:hover { transform: scale(1.06); }
+  .input-row button:active { transform: scale(.96); }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: #070f1c;
+    border-top: 1px solid var(--border);
+    padding: 30px 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  footer b { color: #7dd3fc; }
+
+  @media (max-width: 600px) {
+    nav ul { margin-left: 0; width: 100%; justify-content: center; }
+    .hero { padding: 50px 20px; }
+    section { padding: 44px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== НАВИГАЦИЯ ===== -->
+<nav>
+  <div class="logo">
+    <div class="ico">🤝</div>
+    <span>Основа благотворительности</span>
+  </div>
+  <ul>
+    <li><a href="#home" class="active">Главная</a></li>
+    <li><a href="#about">О проекте</a></li>
+    <li><a href="#laws">Законы</a></li>
+    <li><a href="#payments">Выплаты</a></li>
+    <li><a href="#bot">Бот</a></li>
+  </ul>
+</nav>
+
+<!-- ===== HERO ===== -->
+<section class="hero" id="home">
+  <h1>Основа благотворительности</h1>
+  <p>Правовая и социальная поддержка детей-сирот, усыновление, опека и благотворительность. Понятно о законах РФ — и бот-консультант, который ответит на вопросы.</p>
+  <div class="btns">
+    <a href="#bot" class="btn btn-primary">🤖 Задать вопрос боту</a>
+    <a href="#laws" class="btn btn-outline">📜 Изучить законы</a>
+  </div>
+</section>
+
+<!-- ===== О ПРОЕКТЕ ===== -->
+<section id="about">
+  <div class="container">
+    <h2 class="section-title">О проекте</h2>
+    <p class="section-sub">«Основа благотворительности» — просветительский проект. Мы собрали ключевые нормы законодательства РФ в одном месте и создали бота, который поможет быстро найти ответ.</p>
+    <div class="grid">
+      <div class="card">
+        <div class="ico">📜</div>
+        <h3>Законы</h3>
+        <p>Ключевые федеральные законы о сиротах, благотворительности, усыновлении и опеке — с пояснениями.</p>
+      </div>
+      <div class="card">
+        <div class="ico">💰</div>
+        <h3>Выплаты и гарантии</h3>
+        <p>Что положено детям-сиротам: жилье, образование, медицинская помощь, денежные выплаты.</p>
+      </div>
+      <div class="card">
+        <div class="ico">👨‍👩‍👧</div>
+        <h3>Усыновление</h3>
+        <p>Кто может усыновить, какие документы нужны, как проходит судебный порядок.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🏠</div>
+        <h3>Опека</h3>
+        <p>Чем опека отличается от усыновления, кто может стать опекуном, права и обязанности.</p>
+      </div>
+      <div class="card">
+        <div class="ico">❤️</div>
+        <h3>Как помочь</h3>
+        <p>Пожертвования, вещи, волонтерство, наставничество — реальные способы поддержки.</p>
+      </div>
+      <div class="card">
+        <div class="ico">🤖</div>
+        <h3>Бот-консультант</h3>
+        <p>Задайте вопрос в свободной форме — бот найдёт ответ в базе знаний.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ЗАКОНЫ ===== -->
+<section id="laws" style="background:var(--bg2); border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+  <div class="container">
+    <h2 class="section-title">Ключевые законы</h2>
+    <p class="section-sub">Нормативная база, на которую опирается проект.</p>
+
+    <div class="law-item">
+      <h3>Федеральный закон от 21.12.1996 № 159-ФЗ</h3>
+      <p>«О дополнительных гарантиях по социальной поддержке детей-сирот и детей, оставшихся без попечения родителей». Жилье, образование, медицина, выплаты.</p>
+      <span class="tag">Сироты</span>
+    </div>
+
+    <div class="law-item">
+      <h3>Федеральный закон от 11.08.1995 № 135-ФЗ</h3>
+      <p>«О благотворительной деятельности и добровольчестве (волонтерстве)». Понятие благотворительности, цели, формы организаций.</p>
+      <span class="tag">Благотворительность</span>
+    </div>
+
+    <div class="law-item">
+      <h3>Семейный кодекс РФ</h3>
+      <p>Ст. 127 (кто может усыновить), ст. 128 (разница в возрасте), ст. 125 (судебный порядок), ст. 145–153 (опека).</p>
+      <span class="tag">Усыновление · Опека</span>
+    </div>
+
+    <div class="law-item">
+      <h3>Гражданский процессуальный кодекс РФ</h3>
+      <p>Ст. 269–271 — порядок усыновления в суде, перечень документов, особое производство.</p>
+      <span class="tag">Суд</span>
+    </div>
+
+    <div class="law-item">
+      <h3>Федеральный закон № 48-ФЗ</h3>
+      <p>«Об опеке и попечительстве». Порядок установления опеки, права и обязанности опекунов.</p>
+      <span class="tag">Опека</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== ВЫПЛАТЫ ===== -->
+<section id="payments">
+  <div class="container">
+    <h2 class="section-title">Выплаты и гарантии</h2>
+    <p class="section-sub">Основные меры поддержки детей-сирот и лиц из их числа.</p>
+
+    <table class="pay-table">
+      <thead>
+        <tr>
+          <th>Мера поддержки</th>
+          <th>Что предусмотрено</th>
+          <th>Основание</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><b>Жилье</b></td>
+          <td>Однократное предоставление благоустроенного жилого помещения по договору найма специализированного жилого фонда</td>
+          <td>Ст. 8 закона № 159-ФЗ</td>
+        </tr>
+        <tr>
+          <td><b>Выплата на жилье</b></td>
+          <td>Возможность получить выплату на приобретение жилья при наличии оснований</td>
+          <td>Ст. 81 закона № 159-ФЗ</td>
+        </tr>
+        <tr>
+          <td><b>Образование</b></td>
+          <td>Пособие на учебную литературу, социальная стипендия, сохранение обеспечения при академическом отпуске</td>
+          <td>Ст. 6 закона № 159-ФЗ</td>
+        </tr>
+        <tr>
+          <td><b>Медицина</b></td>
+          <td>Бесплатная медицинская помощь</td>
+          <td>Ст. 7 закона № 159-ФЗ</td>
+        </tr>
+        <tr>
+          <td><b>Трудоустройство</b></td>
+          <td>Помощь в поиске работы, профориентация</td>
+          <td>Ст. 9 закона № 159-ФЗ</td>
+        </tr>
+        <tr>
+          <td><b>Единовременное пособие при усыновлении</b></td>
+          <td>Федеральное пособие — 56 900,90 ₽ (на ребенка-инвалида, старше 7 лет, братьев/сестер — 434 769,12 ₽)</td>
+          <td>ФЗ о пособиях</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ===== БОТ ===== -->
+<section class="bot-section" id="bot">
+  <div class="container">
+    <h2 class="section-title" style="text-align:center;">Бот-консультант</h2>
+    <p class="section-sub" style="margin:0 auto 30px; text-align:center;">Задайте вопрос о благотворительности, сиротах, усыновлении или опеке — бот ответит, опираясь на законы РФ.</p>
+
+    <div class="bot-wrap">
+      <div class="bot-head">
+        <div class="avatar">🤝</div>
+        <div>
+          <h3>Основа благотворительности</h3>
+          <p>Права детей-сирот · Усыновление · Помощь</p>
+        </div>
+        <div class="bot-status">онлайн</div>
+      </div>
+
+      <div class="chat" id="chat"></div>
+
+      <div class="quick">
+        <button onclick="quick('Кто может усыновить ребенка?')">Кто может усыновить</button>
+        <button onclick="quick('Какие документы нужны для усыновления?')">Документы</button>
+        <button onclick="quick('Какие выплаты положены сиротам?')">Выплаты сиротам</button>
+        <button onclick="quick('Что такое благотворительность?')">О благотворительности</button>
+        <button onclick="quick('Как помочь детям-сиротам?')">Как помочь</button>
+        <button onclick="quick('Помощь')">Помощь</button>
+      </div>
+
+      <div class="input-row">
+        <input id="inp" placeholder="Задайте вопрос..." autocomplete="off"
+               onkeydown="if(event.key==='Enter') send()">
+        <button onclick="send()">➤</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <p>© <span id="year"></span> <b>Основа благотворительности</b> — просветительский проект.</p>
+  <p style="margin-top:6px; font-size:12px;">Материалы носят информационный характер и не заменяют юридическую консультацию. Проверяйте актуальную редакцию законов.</p>
+</footer>
+
+<script>
+/* ===== ГОД В ФУТЕРЕ ===== */
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ===== ПОДСВЕТКА АКТИВНОГО ПУНКТА МЕНЮ ===== */
+const sections = document.querySelectorAll('section[id]');
+const navLinks = document.querySelectorAll('nav a');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(s => {
+    if (window.scrollY >= s.offsetTop - 120) current = s.id;
+  });
+  navLinks.forEach(a => {
+    a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+  });
+});
+
+/* ============ ЛОГИКА БОТА ============ */
+const chat = document.getElementById('chat');
+const inp  = document.getElementById('inp');
+
+function addMsg(text, who='bot') {
+  const div = document.createElement('div');
+  div.className = 'msg ' + who;
+  div.innerHTML = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+function quick(t) {
+  inp.value = t;
+  send();
+  document.getElementById('bot').scrollIntoView({ behavior: 'smooth' });
+}
+
+function norm(s) {
+  return s.toLowerCase()
+    .replace(/[ёе]/g, 'е')
+    .replace(/[^а-яa-z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function matchAny(text, keywords) {
+  const n = norm(text);
+  return keywords.some(k => n.includes(k));
+}
+
+function getAnswer(query) {
+  const q = norm(query);
+
+  if (matchAny(q, ['привет', 'здравств', 'хай', 'hello', 'добрый'])) {
+    return `👋 Здравствуйте! Я — бот-консультант «Основа благотворительности».
+
+Помогу разобраться в вопросах:
+• <b>Благотворительность</b> — что это и как работает
+• <b>Дети-сироты</b> — права, гарантии, выплаты
+• <b>Усыновление и опека</b> — кто может, как оформить
+• <b>Законы</b> — на что опираться
+
+Напишите вопрос или выберите тему ниже.`;
+  }
+
+  if (matchAny(q, ['благотворительн', 'что такое благотвор', 'волонтер', 'добровольч', 'помощь другим', 'жертвовать'])) {
+    return `🤝 <b>Благотворительность — это...</b>
+
+Согласно Федеральному закону № 135-ФЗ, благотворительная деятельность — это <b>добровольная деятельность</b> граждан и юридических лиц по бескорыстной (безвозмездной или на льготных условиях) передаче имущества, денежных средств, выполнению работ, оказанию услуг и иной поддержке.
+
+<b>Ключевые признаки:</b>
+• Добровольность
+• Бескорыстность (без извлечения прибыли)
+• Направленность на общественно полезные цели
+
+<b>Цели благотворительности (ст. 2 закона № 135-ФЗ):</b>
+• Социальная поддержка и защита граждан
+• <b>Социальная реабилитация детей-сирот</b>, безнадзорных детей, детей в трудной жизненной ситуации
+• Помощь пострадавшим от стихийных бедствий
+• Содействие образованию, науке, культуре
+• Охрана здоровья и пропаганда ЗОЖ
+
+<span class="law"><b>📜 Закон:</b> Федеральный закон от 11.08.1995 № 135-ФЗ «О благотворительной деятельности и добровольчестве (волонтерстве)»</span>`;
+  }
+
+  if (matchAny(q, ['кто может усынов', 'кто вправе усынов', 'усыновител', 'требования к усынов', 'можно ли усыновить', 'одинокий', 'опекун'])) {
+    return `👨‍👩‍👧 <b>Кто может стать усыновителем?</b>
+
+По <b>ст. 127 Семейного кодекса РФ</b>, усыновить ребенка может <b>совершеннолетний дееспособный</b> гражданин.
+
+<b>Общие требования:</b>
+• Совершеннолетний и дееспособный
+• Если в браке — супруг(а) тоже участвует (совместное усыновление только для супругов)
+• Одинокие граждане тоже могут усыновить (но нужно доказать способность обеспечить ребенка)
+
+<b>❌ Не могут усыновить:</b>
+• Признанные недееспособными или ограниченно дееспособными
+• Лишенные родительских прав или ограниченные в них
+• Отстраненные от обязанностей опекуна за ненадлежащее исполнение
+• Бывшие усыновители, если усыновление отменено по их вине
+• Не имеющие дохода, обеспечивающего прожиточный минимум ребенка
+• Не имеющие постоянного места жительства
+• Имеющие судимость за тяжкие/особо тяжкие преступления
+• Не прошедшие психолого-педагогическую и правовую подготовку (кроме близких родственников, отчима/мачехи)
+
+<b>Разница в возрасте</b> между усыновителем и ребенком — как правило, <b>не менее 16 лет</b> (ст. 128 СК РФ). Суд может сократить по уважительным причинам.
+
+<span class="law"><b>📜 Закон:</b> ст. 127, 128 Семейного кодекса РФ</span>`;
+  }
+
+  if (matchAny(q, ['документ', 'какие бумаги', 'что нужно для усынов', 'список документ', 'подать заявление', 'суд'])) {
+    return `📋 <b>Документы для усыновления</b>
+
+Усыновление производится <b>только в судебном порядке</b> (ст. 125 СК РФ). Заявление подается в районный суд по месту жительства ребенка.
+
+<b>К заявлению прилагаются (ст. 271 ГПК РФ):</b>
+• Копия свидетельства о рождении усыновителя (если не в браке)
+• Копия свидетельства о браке (если в браке)
+• Согласие супруга (если усыновляет один из супругов)
+• Медицинское заключение о состоянии здоровья
+• Справка с места работы о должности и зарплате (или декларация о доходах)
+• Документ о праве пользования/собственности на жилье
+• Документ о постановке на учет как кандидата в усыновители
+• Документ о прохождении подготовки кандидата в усыновители
+
+<b>Важно:</b>
+• Госпошлина <b>не уплачивается</b> (пп. 14 п. 1 ст. 333.36 НК РФ)
+• Для усыновления ребенка <b>старше 10 лет</b> требуется его согласие
+• Суд рассматривает дело в порядке особого производства
+
+<span class="law"><b>📜 Закон:</b> ст. 125 СК РФ, ст. 271 ГПК РФ</span>`;
+  }
+
+  if (matchAny(q, ['выплат', 'пособи', 'льгот', 'гаранти', 'что положено сирот', 'поддержк', 'материальн', 'жилье', 'квартир'])) {
+    return `💰 <b>Гарантии и выплаты детям-сиротам</b>
+
+Федеральный закон № 159-ФЗ устанавливает дополнительные гарантии для детей-сирот и детей, оставшихся без попечения родителей.
+
+<b>Основные гарантии:</b>
+• <b>Жилье:</b> однократное предоставление благоустроенного жилого помещения по договору найма специализированного жилого фонда (ст. 8). Возможна выплата на приобретение жилья (ст. 81)
+• <b>Образование:</b> пособие на приобретение учебной литературы и письменных принадлежностей, ежемесячное пособие, социальная стипендия
+• <b>Сохранение обеспечения:</b> при академическом отпуске по медицинским показаниям или отпуске по уходу за ребенком до 3 лет сохраняется полное государственное обеспечение
+• <b>Медицина:</b> бесплатная медицинская помощь
+• <b>Трудоустройство:</b> помощь в поиске работы
+
+<b>Единовременное пособие при усыновлении:</b>
+• Федеральное — 56 900,90 ₽
+• На ребенка-инвалида, старше 7 лет, братьев/сестер — 434 769,12 ₽
+
+<span class="law"><b>📜 Закон:</b> Федеральный закон от 21.12.1996 № 159-ФЗ «О дополнительных гарантиях по социальной поддержке детей-сирот...»</span>`;
+  }
+
+  if (matchAny(q, ['опек', 'попечительств', 'приемная семья', 'взять ребенка', 'патронат'])) {
+    return `🏠 <b>Опека и попечительство</b>
+
+<b>Опека</b> устанавливается над детьми до 14 лет, <b>попечительство</b> — над детьми от 14 до 18 лет.
+
+<b>Кто может стать опекуном:</b>
+• Совершеннолетние дееспособные граждане
+• Прошедшие подготовку (кроме близких родственников)
+• Не имеющие ограничений по здоровью, доходу, жилью, судимости
+
+<b>Отличия от усыновления:</b>
+• Опека устанавливается <b>органом опеки</b> (актом), а не судом
+• Ребенок сохраняет статус сироты и право на выплаты
+• Опекун получает <b>вознаграждение</b> и средства на содержание ребенка
+• Опека может быть прекращена, усыновление — нет
+
+<b>Приемная семья</b> — форма опеки по договору, опекуны получают вознаграждение.
+
+<span class="law"><b>📜 Закон:</b> ст. 145–153 Семейного кодекса РФ, Федеральный закон № 48-ФЗ «Об опеке и попечительстве»</span>`;
+  }
+
+  if (matchAny(q, ['благотворительн организац', 'фонд', 'как создать фонд', 'некоммерческ', 'нко'])) {
+    return `🏛️ <b>Благотворительные организации</b>
+
+Благотворительная организация — <b>некоммерческая организация</b>, созданная для осуществления благотворительной деятельности.
+
+<b>Формы:</b>
+• Благотворительный фонд
+• Благотворительное учреждение
+• Благотворительное общество
+• Благотворительное товарищество
+
+<b>Важное изменение (2026):</b>
+Организации с годовыми поступлениями <b>до 5 млн рублей</b> смогут не проводить обязательный ежегодный аудит. Ранее порог составлял 3 млн рублей. Это почти 80% всех фондов России.
+
+<span class="law"><b>📜 Закон:</b> Федеральный закон № 135-ФЗ, ст. 7–15 (благотворительные организации)</span>`;
+  }
+
+  if (matchAny(q, ['закон о сирот', '159 фз', 'какой закон', 'законодательств', 'правовая база', 'нормативн'])) {
+    return `📜 <b>Основные законы о детях-сиротах и благотворительности</b>
+
+<b>1. Федеральный закон от 21.12.1996 № 159-ФЗ</b>
+«О дополнительных гарантиях по социальной поддержке детей-сирот и детей, оставшихся без попечения родителей»
+→ Жилье, образование, медицина, выплаты
+
+<b>2. Федеральный закон от 11.08.1995 № 135-ФЗ</b>
+«О благотворительной деятельности и добровольчестве (волонтерстве)»
+→ Понятие благотворительности, цели, формы организаций
+
+<b>3. Семейный кодекс РФ</b>
+→ Ст. 127 (кто может усыновить), ст. 128 (разница в возрасте), ст. 125 (судебный порядок), ст. 145–153 (опека)
+
+<b>4. Гражданский процессуальный кодекс РФ</b>
+→ Ст. 269–271 (порядок усыновления в суде, перечень документов)
+
+<b>5. Федеральный закон № 48-ФЗ</b>
+«Об опеке и попечительстве»
+
+<span class="law"><b>📌 Совет:</b> законодательство обновляется. Проверяйте актуальную редакцию на официальных порталах (pravo.gov.ru, consultant.ru).</span>`;
+  }
+
+  if (matchAny(q, ['как помочь', 'чем помочь', 'хочу помочь', 'пожертвовать', 'перевести деньги', 'волонтером', 'стать волонтером'])) {
+    return `❤️ <b>Как помочь детям-сиротам?</b>
+
+<b>1. Денежное пожертвование</b>
+→ Через проверенные благотворительные фонды (убедитесь, что фонд есть в реестре)
+
+<b>2. Вещи и товары</b>
+→ Одежда, обувь, игрушки, книги, канцелярия (уточняйте потребности конкретного учреждения)
+
+<b>3. Волонтерство</b>
+→ Помощь в детских домах, сопровождение мероприятий, репетиторство, наставничество
+
+<b>4. Опека или усыновление</b>
+→ Самый серьезный шаг. Требует подготовки и ответственности
+
+<b>5. Помощь конкретному ребенку</b>
+→ Через фонды, работающие с конкретными детьми
+
+<b>⚠️ Важно:</b> благотворительность — <b>добровольна и бескорыстна</b>. Остерегайтесь мошенников: проверяйте фонды в реестрах, не переводите деньги на личные карты.
+
+<span class="law"><b>📜 Закон:</b> ст. 1, 4, 5 Федерального закона № 135-ФЗ</span>`;
+  }
+
+  if (matchAny(q, ['права сирот', 'какие права', 'что может сирота', 'самостоятельн', 'после 18', 'выпускник'])) {
+    return `⚖️ <b>Права детей-сирот и лиц из их числа</b>
+
+<b>До 18 лет (и после):</b>
+• Право на воспитание в семье (приоритет семейного устройства)
+• Право на жилье (однократное предоставление)
+• Право на бесплатное образование (включая СПО и вуз)
+• Право на бесплатную медицинскую помощь
+• Право на трудоустройство и профориентацию
+• Право на судебную защиту
+
+<b>После 18 лет (лица из числа сирот):</b>
+• Сохраняется право на жилье (если не было предоставлено ранее)
+• Право на выплату на приобретение жилья (ст. 81 закона № 159-ФЗ) при наличии оснований
+• Право на бесплатное второе среднее профессиональное образование
+• Право на социальную стипендию (если обучается)
+
+<b>Выпускники организаций для сирот:</b>
+• Обеспечиваются одеждой, обувью, оборудованием
+• Получают единовременное денежное пособие
+• Имеют право на бесплатный проезд
+
+<span class="law"><b>📜 Закон:</b> Федеральный закон № 159-ФЗ, ст. 6–8, 81</span>`;
+  }
+
+  if (matchAny(q, ['помощ', 'help', 'что ты умеешь', 'справк', 'вопросы'])) {
+    return `🤖 <b>Что я умею</b>
+
+Я — бот-консультант по вопросам:
+• <b>Благотворительность</b> — понятие, цели, как помочь, как создать фонд
+• <b>Дети-сироты</b> — права, гарантии, выплаты, жилье
+• <b>Усыновление</b> — кто может, документы, суд
+• <b>Опека</b> — чем отличается от усыновления
+• <b>Законы</b> — на какие нормы опираться
+
+<b>Примеры вопросов:</b>
+• «Кто может усыновить ребенка?»
+• «Какие документы нужны для усыновления?»
+• «Какие выплаты положены сиротам?»
+• «Что такое благотворительность?»
+• «Как помочь детям-сиротам?»
+
+Просто напишите вопрос — я найду ответ в законах РФ.`;
+  }
+
+  return `🤔 Я не нашёл точного ответа на ваш вопрос.
+
+Попробуйте переформулировать или спросите о:
+• <b>Благотворительности</b> — «что такое благотворительность»
+• <b>Усыновлении</b> — «кто может усыновить», «документы»
+• <b>Правах сирот</b> — «какие выплаты положены сиротам»
+• <b>Опека</b> — «чем опека отличается от усыновления»
+
+Или напишите <b>«Помощь»</b>, чтобы увидеть все темы.`;
+}
+
+function send() {
+  const text = inp.value.trim();
+  if (!text) return;
+  addMsg(text, 'user');
+  inp.value = '';
+  setTimeout(() => {
+    addMsg(getAnswer(text), 'bot');
+  }, 300);
+}
+
+window.addEventListener('load', () => {
+  addMsg(`🤝 <b>Добро пожаловать в «Основу благотворительности»</b>
+
+Я — бот-консультант. Помогу разобраться в законах и вопросах, связанных с:
+• Благотворительностью и волонтерством
+• Детьми-сиротами и их правами
+• Усыновлением и опекой
+• Государственными гарантиями и выплатами
+
+<b>Напишите вопрос</b> или выберите тему ниже.`, 'bot');
+});
+</script>
+</body>
+</html>
