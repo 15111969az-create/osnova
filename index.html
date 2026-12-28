@@ -1,5 +1,84 @@
 <!DOCTYPE html>
 <html lang="ru">
+ <style>
+  :root {
+    --bg: #eaf1f8;
+    --bg-2: #dbeafe;
+    --primary-dark: #1e3a8a;
+    --primary: #2563eb;
+    --primary-light: #3b82f6;
+    --text: #0f172a;
+    --muted: #64748b;
+  }
+
+  body {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    margin: 0;
+  }
+
+  #welcomeOverlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, #dbeafe 0%, #eaf1f8 55%, #fff 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 30px;
+    text-align: center;
+    z-index: 9999;
+    transition: opacity .4s ease, transform .4s ease;
+  }
+  #welcomeOverlay.hidden {
+    opacity: 0;
+    transform: scale(.95);
+    pointer-events: none;
+  }
+  #welcomeOverlay .illustrations {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  #welcomeOverlay .illustrations svg {
+    width: 88px;
+    height: 88px;
+    animation: float 4s ease-in-out infinite;
+  }
+  #welcomeOverlay .illustrations svg:nth-child(2) { animation-delay: 1.3s; }
+  #welcomeOverlay .illustrations svg:nth-child(3) { animation-delay: 2.6s; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  #welcomeOverlay h1 {
+    font-size: 30px;
+    color: var(--primary-dark);
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+  #welcomeOverlay p {
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.55;
+    margin-bottom: 30px;
+    max-width: 310px;
+  }
+  #welcomeOverlay button {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    border: none;
+    padding: 15px 42px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(37, 99, 235, .4);
+  }
+  #welcomeOverlay button:hover { transform: translateY(-2px); }
+</style>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
