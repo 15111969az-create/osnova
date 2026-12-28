@@ -83,6 +83,141 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Основа благотворительности</title>
+  <style>
+  :root {
+    --bg: #eaf1f8 !important;
+    --bg2: #dbeafe !important;
+    --card: #ffffff !important;
+    --border: #bfdbfe !important;
+    --text: #0f172a !important;
+    --muted: #64748b !important;
+    --accent: #2563eb !important;
+    --accent2: #1e3a8a !important;
+    --green: #16a34a !important;
+  }
+  body {
+    background: linear-gradient(180deg, #dbeafe 0%, #eaf1f8 55%, #ffffff 100%) !important;
+    color: #0f172a !important;
+    min-height: 100vh;
+  }
+  nav, header {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%) !important;
+    color: #ffffff !important;
+    border-bottom: none !important;
+  }
+  nav a, nav .logo, nav button {
+    color: #ffffff !important;
+  }
+
+  /* Стартовый экран как на картинке */
+  #welcomeOverlay {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(180deg, #dbeafe 0%, #eaf1f8 55%, #fff 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 30px;
+    text-align: center;
+    z-index: 9999;
+    transition: opacity .4s ease, transform .4s ease;
+  }
+  #welcomeOverlay.hidden {
+    opacity: 0;
+    transform: scale(.95);
+    pointer-events: none;
+  }
+  #welcomeOverlay .illustrations {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  #welcomeOverlay .illustrations svg {
+    width: 88px;
+    height: 88px;
+    animation: float 4s ease-in-out infinite;
+  }
+  #welcomeOverlay .illustrations svg:nth-child(2) { animation-delay: 1.3s; }
+  #welcomeOverlay .illustrations svg:nth-child(3) { animation-delay: 2.6s; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+  #welcomeOverlay h1 {
+    font-size: 30px;
+    color: #1e3a8a;
+    margin: 0 0 10px;
+    font-weight: 700;
+  }
+  #welcomeOverlay p {
+    color: #64748b;
+    font-size: 15px;
+    line-height: 1.55;
+    margin-bottom: 30px;
+    max-width: 310px;
+  }
+  #welcomeOverlay button {
+    background: linear-gradient(135deg, #2563eb 0%, #1e3a8a 100%);
+    color: #fff;
+    border: none;
+    padding: 15px 42px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 10px 30px rgba(37, 99, 235, .4);
+  }
+  #welcomeOverlay button:hover { transform: translateY(-2px); }
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var overlay = document.createElement('div');
+  overlay.id = 'welcomeOverlay';
+  overlay.innerHTML = `
+    <div class="illustrations">
+      <svg viewBox="0 0 100 100" fill="none">
+        <circle cx="50" cy="50" r="17" fill="#fbbf24"/>
+        <circle cx="50" cy="50" r="11" fill="#fcd34d"/>
+        <g stroke="#fbbf24" stroke-width="4" stroke-linecap="round">
+          <line x1="50" y1="8" x2="50" y2="20"/>
+          <line x1="50" y1="80" x2="50" y2="92"/>
+          <line x1="8" y1="50" x2="20" y2="50"/>
+          <line x1="80" y1="50" x2="92" y2="50"/>
+          <line x1="20" y1="20" x2="28" y2="28"/>
+          <line x1="72" y1="72" x2="80" y2="80"/>
+          <line x1="80" y1="20" x2="72" y2="28"/>
+          <line x1="28" y1="72" x2="20" y2="80"/>
+        </g>
+      </svg>
+      <svg viewBox="0 0 100 100" fill="none">
+        <path d="M18 66 L82 66 L72 80 L28 80 Z" fill="#2563eb"/>
+        <path d="M50 16 L50 66 L28 66 Z" fill="#93c5fd"/>
+        <path d="M50 16 L50 66 L72 66 Z" fill="#bfdbfe"/>
+        <path d="M10 82 Q20 78 30 82 T50 82 T70 82 T90 82" stroke="#1e40af" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M10 90 Q20 86 30 90 T50 90 T70 90 T90 90" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".6"/>
+      </svg>
+      <svg viewBox="0 0 100 100" fill="none">
+        <circle cx="30" cy="34" r="11" fill="#60a5fa"/>
+        <circle cx="70" cy="34" r="11" fill="#3b82f6"/>
+        <circle cx="50" cy="42" r="9" fill="#1e40af"/>
+        <path d="M18 78 Q18 56 30 56 Q34 56 36 59 L36 78 Z" fill="#60a5fa"/>
+        <path d="M82 78 Q82 56 70 56 Q66 56 64 59 L64 78 Z" fill="#3b82f6"/>
+        <path d="M40 78 Q40 62 50 62 Q60 62 60 78 Z" fill="#1e40af"/>
+      </svg>
+    </div>
+    <h1>Привет, друг!</h1>
+    <p>Я помогу с жильём, выплатами, учёбой и подскажу, куда обратиться. Напиши свой вопрос или выбери тему.</p>
+    <button type="button">Начать разговор</button>
+  `;
+  document.body.insertBefore(overlay, document.body.firstChild);
+  overlay.querySelector('button').addEventListener('click', function () {
+    overlay.classList.add('hidden');
+    setTimeout(function () { overlay.style.display = 'none'; }, 400);
+  });
+});
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   :root {
