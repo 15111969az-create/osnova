@@ -621,14 +621,36 @@ window.addEventListener('scroll', () => {
   });
 });
 
-/* ============ ЛОГИКА БОТА ============ */
+/* ============ БАЗА ЗНАНИЙ ============ */
+let knowledgeData = null;
+const kbPromise = fetch('knowledge.json', { cache: 'no-store' })
+  .then(r => {
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  })
+  .then(d => {
+    knowledgeData = d;
+    return d;
+  })
+  .catch(err => {
+    console.error('Не удалось загрузить knowledge.json:', err);
+    return null;
+  });
+
+/* ============ ЧАТ ============ */
 const chat = document.getElementById('chat');
 const inp  = document.getElementById('inp');
 
-function addMsg(text, who='bot') {
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+function addMsg(text, who = 'bot') {
   const div = document.createElement('div');
   div.className = 'msg ' + who;
-  div.innerHTML = text;
+  div.innerHTML = (who === 'user') ? escHtml(text) : text;
   chat.appendChild(div);
   chat.scrollTop = chat.scrollHeight;
   return div;
@@ -641,8 +663,8 @@ function quick(t) {
 }
 
 function norm(s) {
-  return s.toLowerCase()
-    .replace(/[ёе]/g, 'е')
+  return (s || '').toLowerCase()
+    .replace(/ё/g, 'е')
     .replace(/[^а-яa-z0-9\s]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
@@ -653,7 +675,18 @@ function matchAny(text, keywords) {
   return keywords.some(k => n.includes(k));
 }
 
-function getAnswer(query) {
+function kwMatch(text, kw) {
+  if (!text || !kw) return false;
+  if (text.includes(kw)) return true;
+  if (kw.length >= 5) {
+    const stem = kw.slice(0, Math.max(4, kw.length - 2));
+    if (text.includes(stem)) return true;
+  }
+  return false;
+}
+
+/* ============ СТАРЫЕ ПОДРОБНЫЕ ОТВЕТЫ ============ */
+function legacyGetAnswer(query) {
   const q = norm(query);
 
   if (matchAny(q, ['привет', 'здравств', 'хай', 'hello', 'добрый'])) {
@@ -663,7 +696,8 @@ function getAnswer(query) {
 • <b>Благотворительность</b> — что это и как работает
 • <b>Дети-сироты</b> — права, гарантии, выплаты
 • <b>Усыновление и опека</b> — кто может, как оформить
-• <b>Законы</b> — на что опираться
+• <b>Жильё, армия, судимость, документы</b> — новые темы
+• <b>Фонды, форумы и телефон доверия</b> — полезные ссылки
 
 Напишите вопрос или выберите тему ниже.`;
   }
@@ -869,40 +903,262 @@ function getAnswer(query) {
 
 Я — бот-консультант по вопросам:
 • <b>Благотворительность</b> — понятие, цели, как помочь, как создать фонд
-• <b>Дети-сироты</b> — права, гарантии, выплаты, жилье
+• <b>Дети-сироты</b> — права, гарантии, выплаты, жильё
 • <b>Усыновление</b> — кто может, документы, суд
 • <b>Опека</b> — чем отличается от усыновления
-• <b>Законы</b> — на какие нормы опираться
+• <b>Документы и статус</b> — какие справки нужны
+• <b>Армия</b> — доплата 55%, ЖКУ, до 23 лет
+• <b>Судимость</b> — сохраняется ли статус и право на жильё
+• <b>Фонды, форумы, телефон доверия</b> — полезные ссылки
 
 <b>Примеры вопросов:</b>
+• «Лишает ли судимость статуса?»
+• «Какая доплата в армии?»
+• «С какого возраста подают на жильё?»
 • «Кто может усыновить ребенка?»
-• «Какие документы нужны для усыновления?»
-• «Какие выплаты положены сиротам?»
-• «Что такое благотворительность?»
-• «Как помочь детям-сиротам?»
+• «Телефон доверия»
+• «Фонды и форумы»
 
-Просто напишите вопрос — я найду ответ в законах РФ.`;
+Просто напишите вопрос — я найду ответ в базе знаний и законах РФ.`;
   }
 
   return `🤔 Я не нашёл точного ответа на ваш вопрос.
 
 Попробуйте переформулировать или спросите о:
-• <b>Благотворительности</b> — «что такое благотворительность»
+• <b>Судимости</b> — «лишает ли судимость статуса»
+• <b>Армии</b> — «какая доплата в армии»
+• <b>Жилье</b> — «с какого возраста подают на жильё»
+• <b>Документах</b> — «какие документы подтверждают статус сироты»
 • <b>Усыновлении</b> — «кто может усыновить», «документы»
-• <b>Правах сирот</b> — «какие выплаты положены сиротам»
-• <b>Опека</b> — «чем опека отличается от усыновления»
+• <b>Фондах и ссылках</b> — «фонды», «форумы», «телефон доверия»
 
 Или напишите <b>«Помощь»</b>, чтобы увидеть все темы.`;
 }
 
-function send() {
+/* ============ ОТВЕТЫ ИЗ KNOWLEDGE.JSON ============ */
+function formatItem(item) {
+  if (item.type === 'faq') {
+    let html = `<b>${item.q || ''}</b><br><br>${item.a || ''}`;
+    if (item.source) {
+      html += `<span class="law"><b>📜 Источник:</b> ${item.source}</span>`;
+    }
+    return html;
+  }
+
+  let html = `<b>${item.name || ''}</b>`;
+  if (item.desc) html += `<br>${item.desc}`;
+  if (item.url) {
+    html += `<br><a href="${item.url}" target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:underline;">${item.url}</a>`;
+  }
+  if (item.phone) html += `<br>📞 <b>${item.phone}</b>`;
+  if (item.note) html += `<br><i>${item.note}</i>`;
+  return html;
+}
+
+function formatCategory(cat) {
+  let html = `<b>📂 ${cat.name}</b><br><br>`;
+
+  if (cat.id === 'payments') {
+    html += `<b>Основные гарантии по 159-ФЗ:</b> жильё, образование (соцстипендия, пособие на литературу), бесплатная медицина, трудоустройство.<br><br>`;
+  }
+
+  (cat.items || []).forEach(item => {
+    if (item.type === 'faq') {
+      html += `• <b>${item.q || ''}</b><br>${item.a || ''}<br><br>`;
+    } else {
+      html += `• <b>${item.name || ''}</b> — ${item.desc || ''}`;
+      if (item.phone) html += ` <b>${item.phone}</b>`;
+      if (item.url) {
+        html += `<br><a href="${item.url}" target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:underline;">${item.url}</a>`;
+      }
+      if (item.note) html += `<br><i>${item.note}</i>`;
+      html += '<br><br>';
+    }
+  });
+
+  return html;
+}
+
+function formatAllLinks() {
+  let html = '<b>📌 Полезные ссылки и ресурсы:</b><br><br>';
+  knowledgeData.categories.forEach(cat => {
+    const links = (cat.items || []).filter(i => i.type === 'link');
+    if (!links.length) return;
+    html += `<b>📂 ${cat.name}</b><br>`;
+    links.forEach(i => {
+      html += `• <b>${i.name || ''}</b> — ${i.desc || ''}`;
+      if (i.phone) html += ` <b>${i.phone}</b>`;
+      if (i.url) {
+        html += `<br><a href="${i.url}" target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:underline;">${i.url}</a>`;
+      }
+      if (i.note) html += `<br><i>${i.note}</i>`;
+      html += '<br>';
+    });
+    html += '<br>';
+  });
+  return html;
+}
+
+function formatEmergency() {
+  return `<b>📞 Если трудно, страшно или опасно — ты не один:</b><br><br>
+• <b>Детский телефон доверия:</b> 8-800-2000-122 (бесплатно, анонимно, 24/7)<br>
+• <b>Экстренные службы:</b> 112<br>
+• <b>Полиция:</b> 102<br><br>
+<a href="https://telefon-doveria.ru" target="_blank" rel="noopener" style="color:#38bdf8; text-decoration:underline;">telefon-doveria.ru</a>`;
+}
+
+function searchKnowledge(q) {
+  if (!knowledgeData || !knowledgeData.categories) return null;
+
+  // Запрос про ссылки/ресурсы целиком
+  if (matchAny(q, ['ссылк', 'полезн', 'ресурс', 'организац', 'куда обратит', 'где найти', 'фонд', 'форум', 'слет', 'слёт'])) {
+    if (matchAny(q, ['ссылк', 'полезн', 'ресурс', 'все фонд', 'все форум', 'куда обратит', 'где найти'])) {
+      return formatAllLinks();
+    }
+  }
+
+  let best = null;
+  let bestScore = 0;
+  const catScores = [];
+
+  knowledgeData.categories.forEach(cat => {
+    let catScore = 0;
+    const catNameNorm = norm(cat.name);
+    if (catNameNorm && kwMatch(q, catNameNorm)) catScore += 3;
+
+    (cat.keywords || []).forEach(kw => {
+      if (kwMatch(q, norm(kw))) catScore += 3;
+    });
+
+    let itemsForCat = [];
+
+    (cat.items || []).forEach(item => {
+      let score = 0;
+
+      (item.keywords || []).forEach(kw => {
+        if (kwMatch(q, norm(kw))) score += 10;
+      });
+
+      const qText = norm([item.q, item.a, item.name, item.desc, item.note].join(' '));
+      q.split(' ').forEach(w => {
+        if (w.length > 2 && qText.includes(w)) score += 2;
+      });
+
+      // Приоритет ключевым пунктам про судимость
+      if ((item.id === 'conv-01' || item.id === 'conv-02') &&
+          (q.includes('судимост') || q.includes('лишение свобод') || q.includes('отбыван') || q.includes('освобожд'))) {
+        score += 40;
+      }
+
+      // Телефон доверия
+      if (item.id === 'hot-01' &&
+          (q.includes('телефон довери') || q.includes('8 800 2000 122') || q.includes('2000 122'))) {
+        score += 30;
+      }
+
+      if (score > 0) score += catScore;
+      itemsForCat.push({ item, score });
+
+      if (score > bestScore) {
+        bestScore = score;
+        best = item;
+      }
+    });
+
+    catScores.push({ cat, score: catScore, items: itemsForCat });
+  });
+
+  if (best && bestScore >= 15) {
+    return formatItem(best);
+  }
+
+  catScores.sort((a, b) => b.score - a.score);
+  const top = catScores[0];
+
+  if (top && top.score >= 3) {
+    return formatCategory(top.cat);
+  }
+
+  return null;
+}
+
+/* ============ ГЛАВНЫЙ ОТВЕТ БОТА ============ */
+function getAnswer(query) {
+  const q = norm(query);
+  if (!q) return legacyGetAnswer(query);
+
+  // Экстренная психологическая помощь
+  if (matchAny(q, ['нужна помощ', 'помогите', 'мне плохо', 'мне трудно', 'не хочу жить', 'суицид', 'опасн', 'избивают', 'насилие', 'кризис', 'страшно'])) {
+    return formatEmergency();
+  }
+
+  // Точный запрос "Помощь" — меню возможностей
+  if (q === 'помощь' || q === 'help' || matchAny(q, ['что ты умеешь', 'справка', 'как пользоваться', 'твои возможности'])) {
+    return legacyGetAnswer(query);
+  }
+
+  // Усыновление — оставляем подробный старый ответ
+  if (matchAny(q, ['усынов', 'усыновител', 'кто может усынов', 'документы для усынов', 'разница в возрасте'])) {
+    return legacyGetAnswer(query);
+  }
+
+  // Опека как форма устройства (но не "органы опеки" для справок/жилья)
+  if (matchAny(q, ['опек', 'попечительств', 'приемная семья', 'патронат']) &&
+      !matchAny(q, ['орган опеки', 'органы опеки', 'справка', 'жиль', 'квартир', 'документ', 'встать на учет', 'список'])) {
+    return legacyGetAnswer(query);
+  }
+
+  // Определение благотворительности
+  if (matchAny(q, ['что такое благотворительн', 'благотворительн это', 'понятие благотворительн', 'цели благотворительн', 'закон о благотворительн', '135 фз']) &&
+      !matchAny(q, ['фонд', 'организац', 'как создать', 'волонтер', 'помочь', 'ссылки'])) {
+    return legacyGetAnswer(query);
+  }
+
+  // Как помочь / волонтёрство
+  if (matchAny(q, ['как помочь', 'чем помочь', 'хочу помочь', 'пожертвовать', 'стать волонтером', 'волонтером'])) {
+    return legacyGetAnswer(query);
+  }
+
+  // Благотворительные организации / НКО
+  if (matchAny(q, ['как создать фонд', 'благотворительная организация', 'благотворительные организации', 'нко'])) {
+    return legacyGetAnswer(query);
+  }
+
+  // Права сирот после 18 / выпускники
+  if (matchAny(q, ['права сирот', 'какие права у сирот', 'что может сирота после 18', 'выпускник'])) {
+    return legacyGetAnswer(query);
+  }
+
+  // Поиск по новой базе knowledge.json
+  if (knowledgeData) {
+    const res = searchKnowledge(q);
+    if (res) return res;
+  }
+
+  // Если база ещё не загрузилась или ничего не нашла — старый бот
+  return legacyGetAnswer(query);
+}
+
+/* ============ ОТПРАВКА СООБЩЕНИЙ ============ */
+async function send() {
   const text = inp.value.trim();
   if (!text) return;
+
   addMsg(text, 'user');
   inp.value = '';
+
+  if (!knowledgeData) {
+    try {
+      await Promise.race([
+        kbPromise,
+        new Promise(r => setTimeout(r, 1200))
+      ]);
+    } catch (e) {}
+  }
+
   setTimeout(() => {
     addMsg(getAnswer(text), 'bot');
-  }, 300);
+  }, 250);
 }
 
 window.addEventListener('load', () => {
@@ -912,119 +1168,11 @@ window.addEventListener('load', () => {
 • Благотворительностью и волонтерством
 • Детьми-сиротами и их правами
 • Усыновлением и опекой
+• Жильём, армией, судимостью и документами
 • Государственными гарантиями и выплатами
 
 <b>Напишите вопрос</b> или выберите тему ниже.`, 'bot');
 });
-</script>
- <script>
-  let knowledgeData = null;
-  fetch('knowledge.json').then(r => r.json()).then(d => knowledgeData = d);
-
-  const oldGetAnswer = getAnswer;
-  getAnswer = function(text) {
-    const q = (text || '').toLowerCase();
-   // 1. Телефон доверия
-if (/телефон|довер|экстрен|опасн|срочн/.test(q)) {
-  return `<b>📞 Если трудно или опасно — звони бесплатно 24/7:</b><br>
-  • Детский телефон доверия: <b>8-800-2000-122</b> (анонимно)<br>
-  • Экстренные службы: <b>112</b><br>
-  • Полиция / защита прав: <b>102</b>`;
-}
-
-// 2. Жильё
-if (/жиль|квартир|очеред/.test(q)) {
-  return `<b>🏠 Жильё сироте — 3 шага:</b><br>
-  1. <b>Встань в очередь</b> с 14 до 23 лет (опека, МФЦ или Госуслуги).<br>
-  2. <b>Документы:</b> паспорт, справка о статусе сироты, выписка ЕГРН.<br>
-  3. <b>Жди до 60 дней</b>. Отказ — жалоба в прокуратуру или суд (ФЗ № 159-ФЗ).`;
-}
-
-// 3. Выплаты
-if (/выплат|пособи|льгот|пенси|деньг/.test(q)) {
-  return `<b>💰 Главные выплаты и льготы:</b><br>
-  • Пенсия по потере кормильца (через СФР).<br>
-  • Выплата на содержание подопечного.<br>
-  • Пособие при выпуске из интерната (одежда, обувь, оборудование).<br>
-  • Льготы на ЖКХ, проезд и лечение (Госуслуги / соцзащита).`;
-}
-
-// 4. Вуз / колледж
-if (/вуз|колледж|учеб|поступ|егэ|экзамен|стипенд/.test(q)) {
-  return `<b>🎓 Льготы при поступлении (до 23 лет):</b><br>
-  • <b>Особая квота</b> — минимум 10% бюджетных мест.<br>
-  • <b>Преимущество</b> при равных баллах.<br>
-  • <b>Бесплатные подготовительные курсы</b> при вузе.<br>
-  Документы: свидетельство о смерти родителей или решение суда, справка из опеки.`;
-}
-
-    if (knowledgeData && /(фонд|форум|слёт|слет|ссылк|поддержк|полезн|организац)/.test(q)) {
-      let html = '<b>📌 Полезные ссылки:</b><br><br>';
-      knowledgeData.sections.forEach(s => {
-        html += `<b>📂 ${s.name}</b><br>`;
-        s.items.forEach(i => html += `• <a href="${i.url}" target="_blank">${i.name}</a> — ${i.desc}<br>`);
-        html += '<br>';
-      });
-      return html;
-    }
-    return oldGetAnswer(text);
-  };
-</script>
-<script>
-  let knowledgeData = null;
-  fetch('knowledge.json').then(r => r.json()).then(d => knowledgeData = d);
-
-  const oldGetAnswer = getAnswer;
-  getAnswer = function(text) {
-    const q = (text || '').toLowerCase();
-
-    // 1. Телефон доверия и экстренная помощь
-    if (/телефон|довер|экстрен|опасн|срочн/.test(q)) {
-      return `<b>📞 Если трудно или опасно — звони бесплатно 24/7:</b><br>
-      • Детский телефон доверия: <b>8-800-2000-122</b> (анонимно)<br>
-      • Экстренные службы: <b>112</b><br>
-      • Полиция / защита прав: <b>102</b>`;
-    }
-
-    // 2. Жильё после 18 лет
-    if (/жиль|квартир|очеред/.test(q)) {
-      return `<b>🏠 Жильё сироте — 3 шага:</b><br>
-      1. <b>Встань в очередь</b> с 14 до 23 лет (опека, МФЦ или Госуслуги).<br>
-      2. <b>Документы:</b> паспорт, справка о статусе сироты, выписка ЕГРН.<br>
-      3. <b>Жди до 60 дней</b>. Отказ — жалоба в прокуратуру или суд (ФЗ № 159-ФЗ).`;
-    }
-
-    // 3. Выплаты и льготы
-    if (/выплат|пособи|льгот|пенси|деньг/.test(q)) {
-      return `<b>💰 Главные выплаты и льготы:</b><br>
-      • Пенсия по потере кормильца (через СФР).<br>
-      • Выплата на содержание подопечного.<br>
-      • Пособие при выпуске из интерната (одежда, обувь, оборудование).<br>
-      • Льготы на ЖКХ, проезд и лечение (Госуслуги / соцзащита).`;
-    }
-
-    // 4. Поступление в вуз / колледж
-    if (/вуз|колледж|учеб|поступ|егэ|экзамен|стипенд/.test(q)) {
-      return `<b>🎓 Льготы при поступлении (до 23 лет):</b><br>
-      • <b>Особая квота</b> — минимум 10% бюджетных мест.<br>
-      • <b>Преимущество</b> при равных баллах.<br>
-      • <b>Бесплатные подготовительные курсы</b> при вузе.<br>
-      Документы: свидетельство о смерти родителей или решение суда, справка из опеки.`;
-    }
-
-    // 5. Ссылки на фонды и форумы из knowledge.json
-    if (knowledgeData && /(фонд|форум|слёт|слет|ссылк|поддержк|полезн|организац)/.test(q)) {
-      let html = '<b>📌 Полезные ссылки:</b><br><br>';
-      knowledgeData.sections.forEach(s => {
-        html += `<b>📂 ${s.name}</b><br>`;
-        s.items.forEach(i => html += `• <a href="${i.url}" target="_blank">${i.name}</a> — ${i.desc}<br>`);
-        html += '<br>';
-      });
-      return html;
-    }
-
-    return oldGetAnswer(text);
-  };
 </script>
 </body>
 </html>
